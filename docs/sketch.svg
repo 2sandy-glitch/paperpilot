@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 800" width="1400" height="800" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif">
 <defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#5a62dd"/></pattern></defs><rect width="1400" height="800" fill="#3133A3"/><rect width="1400" height="800" fill="url(#g)" opacity=".45"/>
-<text x="60" y="72" font-size="44" fill="#fff" font-weight="700" text-anchor="start">Kelu</text>
-<text x="180" y="70" font-size="24" fill="#FFB053" font-weight="400" text-anchor="start">Clears your boring to-dos. Asks before anything risky.</text>
+<text x="60" y="72" font-size="44" fill="#fff" font-weight="700" text-anchor="start">Oru Vaarthai</text>
+<text x="375" y="70" font-size="24" fill="#FFB053" font-weight="400" text-anchor="start">Clears your boring to-dos. Asks before anything risky.</text>
 <text x="190" y="130" font-size="24" fill="#fff" font-weight="700" text-anchor="middle">1. Drop it in</text>
 <rect x="60" y="150" width="260" height="450" rx="26" fill="none" stroke="#fff" stroke-width="2.5"/>
 <path d="M165 170h50" stroke="#fff" stroke-width="4" stroke-linecap="round"/>

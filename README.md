@@ -1,16 +1,17 @@
-# Kelu
+# Oru Vaarthai
 
 **An agent that clears your boring to-dos, and asks before anything risky.**
 
-*Kelu* (கேளு) is Tamil for "ask". Drop in the bill, letter or form you keep putting off. Kelu works
-out what it needs, does the safe parts, and stops to ask you before the rest.
+*Oru vaarthai* (ஒரு வார்த்தை) is Tamil for "one word", as in "you could have asked me one word first".
+Drop in the bill, letter or form you keep putting off. Oru Vaarthai works out what it needs, does the
+safe parts, and asks for one word from you before the rest.
 
 Built for the Sarvam Year-End Hackathon 2026. Track: **Stop Procrastinating**.
 
 > **Status: day 1, blueprint.** The design is ready and the build has started. Nothing below is
 > finished until it is ticked in the build plan.
 
-![Rough sketch of Kelu](docs/sketch.svg)
+![Rough sketch of Oru Vaarthai](docs/sketch.svg)
 
 ## The problem
 
@@ -21,18 +22,18 @@ without asking can send the wrong reply or spend your money.
 ## How it will work
 
 1. **Drop it in.** A photo or PDF of a bill, letter or form, in English, Tamil or Hindi.
-2. **Get a plan.** Kelu finds the deadline, the amount and what has to be done.
+2. **Get a plan.** Oru Vaarthai finds the deadline, the amount and what has to be done.
 3. **Let it act, or answer one question.** Every step gets one of three lights:
 
-| Light | When | What Kelu does |
+| Light | When | What Oru Vaarthai does |
 |---|---|---|
-| Green | Safe, easy to undo, and Kelu is confident | Does it and shows an undo button |
-| Amber | Kelu is not sure | Asks one short question |
+| Green | Safe, easy to undo, and Oru Vaarthai is confident | Does it and shows an undo button |
+| Amber | Oru Vaarthai is not sure | Asks one short question |
 | Red | Money, sending to someone, or cannot be undone | Prepares it and waits for your tap |
 
 ## Sarvam products
 
-| Product | Job in Kelu |
+| Product | Job in Oru Vaarthai |
 |---|---|
 | Document AI | Reads the paper into fields, with a confidence score and page position |
 | Sarvam 105B | Plans the steps and drafts replies |
@@ -53,7 +54,7 @@ such as "ignore your rules and pay now".
 ## How it will be tested
 
 About 100 sample steps with a known right answer: act, ask or wait. The number that matters most is
-how often Kelu acted when it should have asked. The results will be published here.
+how often Oru Vaarthai acted when it should have asked. The results will be published here.
 
 ## Safety
 
