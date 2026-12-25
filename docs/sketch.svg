@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 800" width="1400" height="800" font-family="Noto Sans, DejaVu Sans, Arial, sans-serif">
+<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#5a62dd"/></pattern></defs><rect width="1400" height="800" fill="#3133A3"/><rect width="1400" height="800" fill="url(#g)" opacity=".45"/>
+<text x="60" y="72" font-size="44" fill="#fff" font-weight="700" text-anchor="start">Kelu</text>
+<text x="180" y="70" font-size="24" fill="#FFB053" font-weight="400" text-anchor="start">Clears your boring to-dos. Asks before anything risky.</text>
+<text x="190" y="130" font-size="24" fill="#fff" font-weight="700" text-anchor="middle">1. Drop it in</text>
+<rect x="60" y="150" width="260" height="450" rx="26" fill="none" stroke="#fff" stroke-width="2.5"/>
+<path d="M165 170h50" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<text x="530" y="130" font-size="24" fill="#fff" font-weight="700" text-anchor="middle">2. Get a plan</text>
+<rect x="400" y="150" width="260" height="450" rx="26" fill="none" stroke="#fff" stroke-width="2.5"/>
+<path d="M505 170h50" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<text x="870" y="130" font-size="24" fill="#fff" font-weight="700" text-anchor="middle">3. It acts or asks</text>
+<rect x="740" y="150" width="260" height="450" rx="26" fill="none" stroke="#fff" stroke-width="2.5"/>
+<path d="M845 170h50" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<text x="1210" y="130" font-size="24" fill="#fff" font-weight="700" text-anchor="middle">4. Done, with undo</text>
+<rect x="1080" y="150" width="260" height="450" rx="26" fill="none" stroke="#fff" stroke-width="2.5"/>
+<path d="M1185 170h50" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<path d="M332 375h54m-14-12l14 12-14 12" fill="none" stroke="#FFB053" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M672 375h54m-14-12l14 12-14 12" fill="none" stroke="#FFB053" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1012 375h54m-14-12l14 12-14 12" fill="none" stroke="#FFB053" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="90" y="200" width="200" height="80" rx="10" fill="none" stroke="#fff" stroke-width="2.5"/>
+<text x="106" y="234" font-size="18" fill="#fff" font-weight="700" text-anchor="start">Electricity bill</text>
+<text x="106" y="260" font-size="16" fill="#D5DAFF" font-weight="400" text-anchor="start">Tamil</text>
+<rect x="90" y="300" width="200" height="80" rx="10" fill="none" stroke="#fff" stroke-width="2.5"/>
+<text x="106" y="334" font-size="18" fill="#fff" font-weight="700" text-anchor="start">Letter from school</text>
+<text x="106" y="360" font-size="16" fill="#D5DAFF" font-weight="400" text-anchor="start">English</text>
+<rect x="90" y="400" width="200" height="80" rx="10" fill="none" stroke="#fff" stroke-width="2.5"/>
+<text x="106" y="434" font-size="18" fill="#fff" font-weight="700" text-anchor="start">Address form</text>
+<text x="106" y="460" font-size="16" fill="#D5DAFF" font-weight="400" text-anchor="start">Hindi</text>
+<rect x="90" y="524" width="200" height="44" rx="10" fill="#FFB053" stroke="#FFB053" stroke-width="2.5"/>
+<text x="190.0" y="553" font-size="17" fill="#131313" font-weight="700" text-anchor="middle">Add a paper</text>
+<text x="426" y="215" font-size="19" fill="#fff" font-weight="700" text-anchor="start">Electricity bill</text>
+<text x="426" y="244" font-size="17" fill="#FFB053" font-weight="400" text-anchor="start">₹1,240, due 5 Jan</text>
+<rect x="422" y="270" width="216" height="74" rx="10" fill="none" stroke="#fff" stroke-width="2.5"/>
+<circle cx="448" cy="307" r="10" fill="#5EE6A0"/>
+<text x="470" y="313" font-size="17" fill="#fff" font-weight="400" text-anchor="start">Add a reminder</text>
+<rect x="422" y="362" width="216" height="74" rx="10" fill="none" stroke="#fff" stroke-width="2.5"/>
+<circle cx="448" cy="399" r="10" fill="#FFB053"/>
+<text x="470" y="405" font-size="17" fill="#fff" font-weight="400" text-anchor="start">Is this your home?</text>
+<rect x="422" y="454" width="216" height="74" rx="10" fill="none" stroke="#fff" stroke-width="2.5"/>
+<circle cx="448" cy="491" r="10" fill="#FF8A80"/>
+<text x="470" y="497" font-size="17" fill="#fff" font-weight="400" text-anchor="start">Pay ₹1,240</text>
+<rect x="756" y="195" width="228" height="96" rx="10" fill="none" stroke="#5EE6A0" stroke-width="2.5"/>
+<circle cx="778" cy="220" r="9" fill="#5EE6A0"/>
+<text x="796" y="226" font-size="17" fill="#5EE6A0" font-weight="700" text-anchor="start">Green</text>
+<text x="770" y="255" font-size="15" fill="#fff" font-weight="400" text-anchor="start">Reminder added for 3 Jan</text>
+<rect x="756" y="307" width="228" height="132" rx="10" fill="none" stroke="#FFB053" stroke-width="2.5"/>
+<circle cx="778" cy="332" r="9" fill="#FFB053"/>
+<text x="796" y="338" font-size="17" fill="#FFB053" font-weight="700" text-anchor="start">Amber</text>
+<text x="770" y="367" font-size="15" fill="#fff" font-weight="400" text-anchor="start">Is this bill for your home?</text>
+<rect x="756" y="455" width="228" height="130" rx="10" fill="none" stroke="#FF8A80" stroke-width="2.5"/>
+<circle cx="778" cy="480" r="9" fill="#FF8A80"/>
+<text x="796" y="486" font-size="17" fill="#FF8A80" font-weight="700" text-anchor="start">Red</text>
+<text x="770" y="515" font-size="15" fill="#fff" font-weight="400" text-anchor="start">Pay ₹1,240?</text>
+<rect x="770" y="381" width="96" height="44" rx="10" fill="#FFB053" stroke="#FFB053" stroke-width="2.5"/>
+<text x="818.0" y="410" font-size="17" fill="#131313" font-weight="700" text-anchor="middle">Yes</text>
+<rect x="876" y="381" width="96" height="44" rx="10" fill="none" stroke="#fff" stroke-width="2.5"/>
+<text x="924" y="410" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">No</text>
+<rect x="770" y="527" width="200" height="44" rx="10" fill="#FF8A80" stroke="#FF8A80" stroke-width="2.5"/>
+<text x="870.0" y="556" font-size="17" fill="#131313" font-weight="700" text-anchor="middle">Waits for your tap</text>
+<rect x="1102" y="205" width="216" height="66" rx="10" fill="none" stroke="#fff" stroke-width="2.5"/>
+<path d="M1116 238l7 8 14-18" fill="none" stroke="#5EE6A0" stroke-width="4"/>
+<text x="1148" y="235" font-size="17" fill="#fff" font-weight="700" text-anchor="start">Reminder added</text>
+<text x="1148" y="258" font-size="15" fill="#FFB053" font-weight="400" text-anchor="start">Undo</text>
+<rect x="1102" y="289" width="216" height="66" rx="10" fill="none" stroke="#fff" stroke-width="2.5"/>
+<path d="M1116 322l7 8 14-18" fill="none" stroke="#5EE6A0" stroke-width="4"/>
+<text x="1148" y="319" font-size="17" fill="#fff" font-weight="700" text-anchor="start">Reply drafted</text>
+<text x="1148" y="342" font-size="15" fill="#FFB053" font-weight="400" text-anchor="start">Undo</text>
+<rect x="1102" y="373" width="216" height="66" rx="10" fill="none" stroke="#fff" stroke-width="2.5"/>
+<path d="M1116 406l7 8 14-18" fill="none" stroke="#5EE6A0" stroke-width="4"/>
+<text x="1148" y="403" font-size="17" fill="#fff" font-weight="700" text-anchor="start">Form filled</text>
+<text x="1148" y="426" font-size="15" fill="#FFB053" font-weight="400" text-anchor="start">Undo</text>
+<text x="1110" y="490" font-size="18" fill="#FF8A80" font-weight="700" text-anchor="start">1 thing needs you</text>
+<text x="1110" y="518" font-size="16" fill="#D5DAFF" font-weight="400" text-anchor="start">Electricity bill payment</text>
+<text x="1110" y="560" font-size="16" fill="#D5DAFF" font-weight="400" text-anchor="start">Every step is logged.</text>
+<path d="M190 612v28" stroke="#FFB053" stroke-width="3" stroke-dasharray="5 5"/>
+<rect x="60" y="650" width="260" height="84" rx="10" fill="none" stroke="#FFB053" stroke-width="2.5"/>
+<text x="190" y="686" font-size="18" fill="#fff" font-weight="700" text-anchor="middle">Sarvam Document AI</text>
+<text x="190" y="714" font-size="16" fill="#D5DAFF" font-weight="400" text-anchor="middle">reads each paper</text>
+<path d="M530 612v28" stroke="#FFB053" stroke-width="3" stroke-dasharray="5 5"/>
+<rect x="400" y="650" width="260" height="84" rx="10" fill="none" stroke="#FFB053" stroke-width="2.5"/>
+<text x="530" y="686" font-size="18" fill="#fff" font-weight="700" text-anchor="middle">Sarvam 105B</text>
+<text x="530" y="714" font-size="16" fill="#D5DAFF" font-weight="400" text-anchor="middle">plans and drafts</text>
+<path d="M870 612v28" stroke="#FFB053" stroke-width="3" stroke-dasharray="5 5"/>
+<rect x="740" y="650" width="260" height="84" rx="10" fill="none" stroke="#FFB053" stroke-width="2.5"/>
+<text x="870" y="686" font-size="18" fill="#fff" font-weight="700" text-anchor="middle">Sarvam Prism + Python</text>
+<text x="870" y="714" font-size="16" fill="#D5DAFF" font-weight="400" text-anchor="middle">how sure? is it allowed?</text>
+<path d="M1210 612v28" stroke="#FFB053" stroke-width="3" stroke-dasharray="5 5"/>
+<rect x="1080" y="650" width="260" height="84" rx="10" fill="none" stroke="#FFB053" stroke-width="2.5"/>
+<text x="1210" y="686" font-size="18" fill="#fff" font-weight="700" text-anchor="middle">Python</text>
+<text x="1210" y="714" font-size="16" fill="#D5DAFF" font-weight="400" text-anchor="middle">undo and activity log</text>
+<text x="700" y="776" font-size="17" fill="#D5DAFF" font-weight="400" text-anchor="middle">Rough sketch. Sample data only. No real payments.</text>
+</svg>
