@@ -7,8 +7,8 @@ parts, and stops for your okay before the rest.
 
 Built for the Sarvam Year-End Hackathon 2026. Track: **Stop Procrastinating**.
 
-> **Status: day 2, first code.** The reader, planner and light rules are written and pass their tests
-> with stand-in responses. They have not been run against the live Sarvam API yet.
+> **Status: day 2, first code.** The reader, planner, light rules and task desk are written and pass
+> their tests with stand-in responses. They have not been run against the live Sarvam API yet.
 
 ![Rough sketch of PaperPilot](docs/sketch.svg)
 
@@ -59,13 +59,15 @@ python -m paperpilot bill.pdf
 python -m pytest
 ```
 
-It prints the fields it read and a light for each step. It does not carry out any step yet.
+It prints the fields it read and a light for each step. The command does not carry out steps yet;
+the desk that does is tested and will be connected to the web page.
 
 | File | What it does |
 |---|---|
 | `paperpilot/reader.py` | Document AI: paper to fields, with confidence and page |
 | `paperpilot/planner.py` | Sarvam 105B: fields to steps |
 | `paperpilot/gate.py` | Plain Python rules: green, amber or red |
+| `paperpilot/desk.py` | Runs green steps, holds the rest for you, with undo and a log |
 
 ## Build plan
 

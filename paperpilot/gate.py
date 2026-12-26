@@ -31,6 +31,7 @@ class Light(Enum):
 class Decision:
     light: Light
     reason: str
+    field: str | None = None  # the field an amber question is about
 
 
 def _is_date(value: object) -> bool:
@@ -47,9 +48,9 @@ def decide(step: Step, paper: Paper) -> Decision:
     for name in SAFE_ACTIONS[step.action]:
         field, label = paper.get(name), name.replace("_", " ")
         if field is None or field.value in (None, ""):
-            return Decision(Light.AMBER, f"I could not find the {label}. What is it?")
+            return Decision(Light.AMBER, f"I could not find the {label}. What is it?", name)
         if name == "due_date" and not _is_date(field.value):
-            return Decision(Light.AMBER, f"Is the {label} {field.value}?")
+            return Decision(Light.AMBER, f"Is the {label} {field.value}?", name)
         if field.confidence < MIN_CONFIDENCE:
-            return Decision(Light.AMBER, f"Is the {label} {field.value}?")
+            return Decision(Light.AMBER, f"Is the {label} {field.value}?", name)
     return Decision(Light.GREEN, "Safe, and easy to undo")
