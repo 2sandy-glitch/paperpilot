@@ -14,6 +14,11 @@ from paperpilot.planner import PlanError, plan_steps
 from paperpilot.reader import ReadError, read_paper
 
 
+def printable(value: object) -> str:
+    """Drop control characters, so text from a paper cannot rewrite the terminal."""
+    return "".join(c if c.isprintable() else " " for c in str(value))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="paperpilot", description="Plan the steps for one paper.")
     parser.add_argument("paper", type=Path, help="PDF, PNG or JPEG of a bill, letter or form")
@@ -34,7 +39,7 @@ def main() -> int:
         paper = read_paper(client, args.paper, args.language)
         steps = plan_steps(client, paper)
     except (ReadError, PlanError) as error:
-        print(error, file=sys.stderr)
+        print(printable(error), file=sys.stderr)
         return 1
     except ApiError as error:
         print(f"Sarvam API error {error.status_code}", file=sys.stderr)
@@ -42,11 +47,11 @@ def main() -> int:
 
     for name, field in paper.items():
         if field.value is not None:
-            print(f"{name:10} {field.value}  ({field.confidence:.0%} sure)")
+            print(f"{name:10} {printable(field.value)}  ({field.confidence:.0%} sure)")
     print()
     for step in steps:
         decision = decide(step, paper)
-        print(f"[{decision.light.value:5}] {step.title}: {decision.reason}")
+        print(f"[{decision.light.value:5}] {step.title}: {printable(decision.reason)}")
     return 0
 
 

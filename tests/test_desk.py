@@ -9,7 +9,7 @@ PAPER = {
     "amount": Field(1240, 0.97, 1), "due_date": Field("2027-01-05", 0.97, 1),
     "request": Field("Pay the bill", 0.97, 1),
 }
-REMINDER, PAYMENT = Step("reminder", "Add a reminder"), Step("payment", "Pay the bill")
+REMINDER, PAYMENT = Step("reminder"), Step("payment")
 BLURRY = {**PAPER, "due_date": Field("2027-01-06", 0.4, 1)}
 
 
@@ -58,7 +58,7 @@ def test_declined_task_cannot_be_approved_later(desk):
 
 
 def test_reply_is_only_a_draft(desk):
-    assert desk.add(Step("reply_draft", "Reply"), PAPER).output == {"text": "Dear City Power,"}
+    assert desk.add(Step("reply_draft"), PAPER).output == {"text": "Dear City Power,"}
 
 
 def test_tasks_survive_a_restart(tmp_path):

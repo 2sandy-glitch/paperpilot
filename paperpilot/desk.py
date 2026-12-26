@@ -66,7 +66,7 @@ class Desk:
             paper = {name: Field(**field) for name, field in json.loads(row["paper"]).items()}
             paper[row["field"]] = Field(value, 1.0)
             self._note(task_id, "answered", f"You gave the {row['field'].replace('_', ' ')}")
-            return self._settle(task_id, Step(row["action"], row["title"]), paper)
+            return self._settle(task_id, Step(row["action"]), paper)
 
     def approve(self, task_id: int) -> Task:
         with self._db:
