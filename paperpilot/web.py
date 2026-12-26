@@ -1,5 +1,7 @@
 """The web page and its API: uvicorn paperpilot.web:app"""
 
+import hashlib
+import ipaddress
 import os
 import secrets
 import sqlite3
@@ -22,17 +24,19 @@ from paperpilot.chat import BadReply
 from paperpilot.desk import Desk, NotAllowed
 from paperpilot.pipeline import make_plan
 from paperpilot.planner import draft_reply
-from paperpilot.reader import ReadError
+from paperpilot.reader import Paper, ReadError
 from paperpilot.translate import LANGUAGES, translate
 
 STATIC = Path(__file__).parent / "static"
 COOKIE = "paperpilot"
 MAX_BYTES = 5 * 1024 * 1024
+MAX_BODY = MAX_BYTES + 16 * 1024  # the photo and the rest of the form
 MAGIC = {b"\x89PNG\r\n\x1a\n": ".png", b"\xff\xd8\xff": ".jpg"}
 
 USAGE = """
 CREATE TABLE IF NOT EXISTS usage (
-    id INTEGER PRIMARY KEY, owner TEXT NOT NULL, day TEXT NOT NULL, kind TEXT NOT NULL
+    id INTEGER PRIMARY KEY, owner TEXT NOT NULL, network TEXT NOT NULL,
+    day TEXT NOT NULL, kind TEXT NOT NULL
 )
 """
 
@@ -52,9 +56,25 @@ def photo_suffix(data: bytes) -> str:
     raise HTTPException(415, "Please use a PNG or JPEG photo.")
 
 
+def network_of(request: Request) -> str:
+    """The visitor's address, or its /64 for IPv6, where one home has many addresses."""
+    host = request.client.host if request.client else ""
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return host
+    if address.version == 6:
+        return str(ipaddress.ip_network((address, 64), strict=False))
+    return host
+
+
 def create_app(make_client: Callable[[], Any], database: str, secure_cookie: bool = True,
-               per_user: int = 10, per_day: int = 60) -> FastAPI:
-    """per_user and per_day limit paid requests, because the page is open to anyone."""
+               per_user: int = 10, per_network: int = 20, per_day: int = 60) -> FastAPI:
+    """The limits are on paid requests, because the page is open to anyone.
+
+    A visitor can drop the cookie to become a new user, so the network is counted as well.
+    """
+    salt = secrets.token_bytes(16)  # addresses are stored only as salted hashes
     app = FastAPI(title="PaperPilot", docs_url=None, redoc_url=None, openapi_url=None)
 
     def owner(request: Request, response: Response) -> str:
@@ -67,30 +87,47 @@ def create_app(make_client: Callable[[], Any], database: str, secure_cookie: boo
 
     Owner = Annotated[str, Depends(owner)]
 
-    def spend(user: str, kind: str, times: int = 1) -> None:
-        """Count a paid request, or refuse it when today's limit is reached."""
+    def spend(request: Request, user: str, kind: str, times: int = 1) -> None:
+        """Count a paid request, or refuse it when one of today's limits is reached."""
         day = datetime.now(timezone.utc).date().isoformat()
+        network = hashlib.sha256(salt + network_of(request).encode()).hexdigest()
         db = sqlite3.connect(database, isolation_level=None)
         try:
             db.execute(USAGE)
             db.execute("BEGIN IMMEDIATE")
-            count = "SELECT COUNT(*) FROM usage WHERE day = ? AND kind = ?"
-            mine = db.execute(count + " AND owner = ?", (day, kind, user)).fetchone()[0]
-            everyone = db.execute(count, (day, kind)).fetchone()[0]
-            if mine >= per_user * times or everyone >= per_day * times:
+            used = db.execute(
+                "SELECT COALESCE(SUM(owner = ?), 0), COALESCE(SUM(network = ?), 0), COUNT(*)"
+                " FROM usage WHERE day = ? AND kind = ?", (user, network, day, kind)).fetchone()
+            limits = (per_user * times, per_network * times, per_day * times)
+            if any(count >= limit for count, limit in zip(used, limits)):
                 db.execute("ROLLBACK")
                 raise HTTPException(429, "Today's limit is reached. Please try again tomorrow.")
-            db.execute("INSERT INTO usage (owner, day, kind) VALUES (?, ?, ?)", (user, day, kind))
+            db.execute("INSERT INTO usage (owner, network, day, kind) VALUES (?, ?, ?, ?)",
+                       (user, network, day, kind))
             db.execute("COMMIT")
         finally:
             db.close()
 
-    def open_desk(user: str) -> Desk:
-        return Desk(database, user, lambda paper: draft_reply(make_client(), paper))
+    def open_desk(request: Request, user: str) -> Desk:
+        def write_reply(paper: Paper) -> str:
+            spend(request, user, "reply", times=5)  # counted only when a draft is really written
+            return draft_reply(make_client(), paper)
+        return Desk(database, user, write_reply)
+
+    def refuse_body(request: Request) -> Response | None:
+        """Refuse a large body before any of it is read. The server enforces the stated length."""
+        if request.method in ("GET", "HEAD"):
+            return None
+        length = request.headers.get("content-length", "")
+        if "transfer-encoding" in request.headers or not length.isdecimal():
+            return JSONResponse({"detail": "The request must state its length."}, 411)
+        if int(length) > MAX_BODY:
+            return JSONResponse({"detail": "Please use a photo under 5 MB."}, 413)
+        return None
 
     @app.middleware("http")
-    async def headers(request: Request, call_next: Callable) -> Response:
-        response = await call_next(request)
+    async def limits_and_headers(request: Request, call_next: Callable) -> Response:
+        response = refuse_body(request) or await call_next(request)
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'")
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -110,27 +147,27 @@ def create_app(make_client: Callable[[], Any], database: str, secure_cookie: boo
         return JSONResponse({"detail": "Sarvam could not finish this. Please try again."}, 502)
 
     @app.get("/api/tasks")
-    def tasks(user: Owner) -> list[dict]:
-        box = open_desk(user)
+    def tasks(request: Request, user: Owner) -> list[dict]:
+        box = open_desk(request, user)
         try:
             return [asdict(task) for task in box.tasks()]
         finally:
             box.close()
 
     @app.post("/api/papers")
-    def add_paper(user: Owner, file: UploadFile, language: Annotated[str, Form()] = "") -> dict:
+    def add_paper(request: Request, user: Owner, file: UploadFile, language: Annotated[str, Form()] = "") -> dict:
         if language and language not in LANGUAGES:
             raise HTTPException(422, "Please choose a language from the list.")
         data = file.file.read(MAX_BYTES + 1)
         if len(data) > MAX_BYTES:
             raise HTTPException(413, "Please use a photo under 5 MB.")
         suffix = photo_suffix(data)
-        spend(user, "paper")
+        spend(request, user, "paper")
         with tempfile.TemporaryDirectory() as folder:  # the photo is not kept
             path = Path(folder) / f"paper{suffix}"
             path.write_bytes(data)
             plan = make_plan(make_client(), path, language or None)
-        box = open_desk(user)
+        box = open_desk(request, user)
         try:
             added = [box.add(step, plan.paper, plan.likely[step.action]) for step in plan.steps]
         finally:
@@ -138,48 +175,46 @@ def create_app(make_client: Callable[[], Any], database: str, secure_cookie: boo
         return {"paper": {name: asdict(field) for name, field in plan.paper.items()},
                 "tasks": [asdict(task) for task in added]}
 
-    def act(user: str, action: Callable[[Desk], Any]) -> dict:
-        box = open_desk(user)
+    def act(request: Request, user: str, action: Callable[[Desk], Any]) -> dict:
+        box = open_desk(request, user)
         try:
             return asdict(action(box))
         finally:
             box.close()
 
     @app.post("/api/tasks/{task_id}/answer")
-    def answer(user: Owner, task_id: int, body: Answer) -> dict:
-        spend(user, "answer", times=5)  # an answer can lead to a new reply draft
-        return act(user, lambda box: box.answer(task_id, body.value.strip()))
+    def answer(request: Request, user: Owner, task_id: int, body: Answer) -> dict:
+        return act(request, user, lambda box: box.answer(task_id, body.value.strip()))
 
     @app.post("/api/tasks/{task_id}/confirm")
-    def confirm(user: Owner, task_id: int) -> dict:
-        spend(user, "answer", times=5)
-        return act(user, lambda box: box.confirm(task_id))
+    def confirm(request: Request, user: Owner, task_id: int) -> dict:
+        return act(request, user, lambda box: box.confirm(task_id))
 
     @app.post("/api/tasks/{task_id}/approve")
-    def approve(user: Owner, task_id: int) -> dict:
-        return act(user, lambda box: box.approve(task_id))
+    def approve(request: Request, user: Owner, task_id: int) -> dict:
+        return act(request, user, lambda box: box.approve(task_id))
 
     @app.post("/api/tasks/{task_id}/decline")
-    def decline(user: Owner, task_id: int) -> dict:
-        return act(user, lambda box: box.decline(task_id))
+    def decline(request: Request, user: Owner, task_id: int) -> dict:
+        return act(request, user, lambda box: box.decline(task_id))
 
     @app.post("/api/tasks/{task_id}/undo")
-    def undo(user: Owner, task_id: int) -> dict:
-        return act(user, lambda box: box.undo(task_id))
+    def undo(request: Request, user: Owner, task_id: int) -> dict:
+        return act(request, user, lambda box: box.undo(task_id))
 
     @app.get("/api/tasks/{task_id}/log")
-    def log(user: Owner, task_id: int) -> list[dict]:
-        box = open_desk(user)
+    def log(request: Request, user: Owner, task_id: int) -> list[dict]:
+        box = open_desk(request, user)
         try:
             return box.history(task_id)
         finally:
             box.close()
 
     @app.post("/api/tasks/{task_id}/translate")
-    def translate_output(user: Owner, task_id: int, body: Language) -> dict:
+    def translate_output(request: Request, user: Owner, task_id: int, body: Language) -> dict:
         if body.language not in LANGUAGES:
             raise HTTPException(422, "Please choose a language from the list.")
-        box = open_desk(user)
+        box = open_desk(request, user)
         try:
             output = box.get(task_id).output or {}
         finally:
@@ -187,7 +222,7 @@ def create_app(make_client: Callable[[], Any], database: str, secure_cookie: boo
         text = output.get("text") or output.get("request")
         if not text:
             raise HTTPException(409, "There is nothing to translate here.")
-        spend(user, "translate", times=5)
+        spend(request, user, "translate", times=5)
         return {"text": translate(make_client(), text, body.language)}
 
     @app.get("/")

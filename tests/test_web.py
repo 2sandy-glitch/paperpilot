@@ -1,8 +1,10 @@
+from types import SimpleNamespace
+
 import pytest
 from fastapi.testclient import TestClient
 
 from paperpilot import reader
-from paperpilot.web import MAX_BYTES, create_app
+from paperpilot.web import MAX_BODY, MAX_BYTES, create_app, network_of
 
 PNG = b"\x89PNG\r\n\x1a\nphoto"
 
@@ -11,7 +13,8 @@ PNG = b"\x89PNG\r\n\x1a\nphoto"
 def app(sarvam, tmp_path, monkeypatch):
     monkeypatch.setattr(reader.time, "sleep", lambda seconds: None)
     sarvam.steps = ["reminder", "reply_draft", "payment"]
-    return create_app(lambda: sarvam, str(tmp_path / "web.db"), secure_cookie=False, per_user=2)
+    return create_app(lambda: sarvam, str(tmp_path / "web.db"), secure_cookie=False,
+                      per_user=2, per_network=3)
 
 
 @pytest.fixture
@@ -70,6 +73,34 @@ def test_daily_limit(me, sarvam):
         sarvam.statuses = ["completed"]
         codes.append(upload(me).status_code)
     assert codes == [200, 200, 429]
+
+
+def test_a_new_cookie_does_not_reset_the_limit(app, sarvam):
+    codes = []
+    for _ in range(4):
+        sarvam.statuses = ["completed"]
+        codes.append(upload(TestClient(app)).status_code)
+    assert codes == [200, 200, 200, 429]
+
+
+def test_refused_answers_do_not_use_up_the_limit(me):
+    for _ in range(40):
+        assert me.post("/api/tasks/999/confirm").status_code == 409
+        assert me.post("/api/tasks/999/answer", json={"value": "x"}).status_code == 409
+    upload(me)
+    assert task(me, "reply_draft")["state"] == "done"
+
+
+def test_large_or_unmeasured_bodies_are_refused_unread(me):
+    assert me.post("/api/papers", content=b"0" * (MAX_BODY + 1)).status_code == 413
+    assert me.post("/api/papers", content=(b"x" for _ in range(3))).status_code == 411
+
+
+def test_ipv6_visitors_are_counted_by_network():
+    def seen(host):
+        return network_of(SimpleNamespace(client=SimpleNamespace(host=host)))
+    assert seen("2001:db8::1") == seen("2001:db8::ffff") != seen("2001:db8:0:1::1")
+    assert seen("192.0.2.1") != seen("192.0.2.2")
 
 
 def test_failed_read_adds_nothing(me, sarvam):

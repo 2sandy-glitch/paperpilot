@@ -59,6 +59,8 @@ PAPERPILOT_INSECURE_COOKIE=1 uvicorn paperpilot.web:app   # open http://localhos
 ```
 
 The cookie setting is only for plain http on your own computer. Leave it out on an https site.
+Behind a proxy, start uvicorn with `--proxy-headers --forwarded-allow-ips` set to the proxy address, so
+that the daily limits count visitors and not the proxy.
 
 To see the plan for one paper in the terminal, or to run the tests:
 
