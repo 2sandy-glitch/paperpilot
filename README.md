@@ -55,7 +55,7 @@ Needs Python 3.10 or newer and a [Sarvam API key](https://dashboard.sarvam.ai/).
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env          # then add your key
-python -m paperpilot bill.pdf
+python -m paperpilot samples/bill-ta.png --language ta-IN
 python -m pytest
 ```
 

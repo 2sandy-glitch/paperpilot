@@ -1,0 +1,5 @@
+{
+  "bill-ta.png": {"language": "ta-IN", "kind": "bill", "amount": 1240, "due_date": "2027-01-05"},
+  "letter-en.png": {"language": "en-IN", "kind": "letter", "amount": null, "due_date": "2027-01-04"},
+  "form-hi.png": {"language": "hi-IN", "kind": "form", "amount": null, "due_date": "2027-01-15"}
+}
