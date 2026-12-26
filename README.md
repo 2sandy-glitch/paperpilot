@@ -7,8 +7,8 @@ parts, and stops for your okay before the rest.
 
 Built for the Sarvam Year-End Hackathon 2026. Track: **Stop Procrastinating**.
 
-> **Status: day 1, blueprint.** The design is ready and the build has started. Nothing below is
-> finished until it is ticked in the build plan.
+> **Status: day 2, first code.** The reader, planner and light rules are written and pass their tests
+> with stand-in responses. They have not been run against the live Sarvam API yet.
 
 ![Rough sketch of PaperPilot](docs/sketch.svg)
 
@@ -46,6 +46,26 @@ Red steps can only be approved with a tap on the screen, never by voice.
 
 The red rules are plain Python. No model can change them, and neither can text inside a document,
 such as "ignore your rules and pay now".
+
+## Try it
+
+Needs Python 3.10 or newer and a [Sarvam API key](https://dashboard.sarvam.ai/).
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env          # then add your key
+python -m paperpilot bill.pdf
+python -m pytest
+```
+
+It prints the fields it read and a light for each step. It does not carry out any step yet.
+
+| File | What it does |
+|---|---|
+| `paperpilot/reader.py` | Document AI: paper to fields, with confidence and page |
+| `paperpilot/planner.py` | Sarvam 105B: fields to steps |
+| `paperpilot/gate.py` | Plain Python rules: green, amber or red |
 
 ## Build plan
 

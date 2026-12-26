@@ -1,0 +1,54 @@
+"""Show the plan for one paper: python -m paperpilot bill.pdf"""
+
+import argparse
+import os
+import sys
+from pathlib import Path
+
+from dotenv import load_dotenv
+from sarvamai import SarvamAI
+from sarvamai.core.api_error import ApiError
+
+from paperpilot.gate import decide
+from paperpilot.planner import PlanError, plan_steps
+from paperpilot.reader import ReadError, read_paper
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="paperpilot", description="Plan the steps for one paper.")
+    parser.add_argument("paper", type=Path, help="PDF, PNG or JPEG of a bill, letter or form")
+    parser.add_argument("--language", help="language of the paper, such as en-IN, ta-IN or hi-IN")
+    args = parser.parse_args()
+
+    load_dotenv()
+    key = os.environ.get("SARVAM_API_KEY")
+    if not key:
+        print("Set SARVAM_API_KEY in .env first.", file=sys.stderr)
+        return 2
+    if not args.paper.is_file():
+        print(f"No such file: {args.paper}", file=sys.stderr)
+        return 2
+
+    client = SarvamAI(api_subscription_key=key)
+    try:
+        paper = read_paper(client, args.paper, args.language)
+        steps = plan_steps(client, paper)
+    except (ReadError, PlanError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    except ApiError as error:
+        print(f"Sarvam API error {error.status_code}", file=sys.stderr)
+        return 1
+
+    for name, field in paper.items():
+        if field.value is not None:
+            print(f"{name:10} {field.value}  ({field.confidence:.0%} sure)")
+    print()
+    for step in steps:
+        decision = decide(step, paper)
+        print(f"[{decision.light.value:5}] {step.title}: {decision.reason}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
