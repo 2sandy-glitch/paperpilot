@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaperPilot</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>PaperPilot</h1>
+    <p>Drop in a bill, letter or form. The safe steps get done. The rest wait for you.</p>
+  </header>
+
+  <form id="add">
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="image/png,image/jpeg" required>
+      <strong id="name">Choose a photo of a paper</strong>
+      <span>PNG or JPEG, up to 5 MB. Please use sample papers, not real ones.</span>
+    </label>
+    <div class="row">
+      <label for="language">Paper is in</label>
+      <select id="language">
+        <option value="">Not sure</option>
+        <option value="en-IN">English</option>
+        <option value="ta-IN">Tamil</option>
+        <option value="hi-IN">Hindi</option>
+      </select>
+      <button class="main" id="go">Read this paper</button>
+    </div>
+    <p id="status" role="status"></p>
+  </form>
+
+  <section id="waiting" hidden><h2>Needs you</h2><ul></ul></section>
+  <section id="finished" hidden><h2>Finished</h2><ul></ul></section>
+</main>
+</body>
+</html>

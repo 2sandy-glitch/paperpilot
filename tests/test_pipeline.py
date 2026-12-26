@@ -91,7 +91,8 @@ def test_different_readings_are_amber_and_show_both(paper):
 def test_payment_warns_when_the_amount_is_doubtful(paper):
     checked = compare(paper(), {"amount": 7240, "due_date": "2027-01-05"})
     decision = decide(Step("payment"), checked, 1.0)
-    assert decision.light is Light.RED and "Check the amount" in decision.reason
+    assert decision.light is Light.RED
+    assert "1240" in decision.reason and "7240" in decision.reason
 
 
 @pytest.mark.parametrize("action", ["payment", "send_email", "", "Reminder "])

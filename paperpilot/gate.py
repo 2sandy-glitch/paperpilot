@@ -43,30 +43,28 @@ def _is_date(value: object) -> bool:
     return True
 
 
-def _question(name: str, field: Field | None) -> str | None:
-    """What to ask about a field, or None when it can be trusted."""
+def _doubt(name: str, field: Field | None) -> str | None:
+    """What is wrong with a field, or None when it can be trusted."""
     label = name.replace("_", " ")
     if field is not None and field.other is not None:
         first = "nothing" if field.value in (None, "") else field.value
-        return f"Two checks read the {label} differently: {first} and {field.other}. What is it?"
+        return f"Two checks read the {label} differently: {first} and {field.other}."
     if field is None or field.value in (None, ""):
-        return f"I could not find the {label}. What is it?"
+        return f"I could not find the {label}."
     if name == "due_date" and not _is_date(field.value):
-        return f"I read the {label} as {field.value}. What is the full date?"
+        return f"I read the {label} as {field.value}, which is not a full date."
     if field.confidence < MIN_CONFIDENCE:
-        return f"I read the {label} as {field.value}, but I am not sure. What is it?"
+        return f"I read the {label} as {field.value}, but I am not sure."
     return None
 
 
 def decide(step: Step, paper: Paper, likely: float) -> Decision:
     if step.action not in SAFE_ACTIONS:
-        doubts = [name.replace("_", " ") for name in ("amount", "due_date")
-                  if _question(name, paper.get(name))]
-        check = f". Check the {' and '.join(doubts)} on the paper first" if doubts else ""
-        return Decision(Light.RED, f"Needs your tap{check}")
+        doubts = [doubt for name in ("amount", "due_date") if (doubt := _doubt(name, paper.get(name)))]
+        return Decision(Light.RED, " ".join([*doubts, "Check it on the paper before you approve."]))
     for name in SAFE_ACTIONS[step.action]:
-        if question := _question(name, paper.get(name)):
-            return Decision(Light.AMBER, question, name)
+        if doubt := _doubt(name, paper.get(name)):
+            return Decision(Light.AMBER, f"{doubt} What is it?", name)
     if likely < MIN_LIKELY:
         return Decision(Light.AMBER, "I am not sure this paper needs this. Should I do it?")
     return Decision(Light.GREEN, "Safe, and easy to undo")

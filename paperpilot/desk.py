@@ -102,6 +102,9 @@ class Desk:
             "SELECT * FROM tasks WHERE owner = ? ORDER BY id DESC", (self._owner,))
         return [self._task(row) for row in rows]
 
+    def get(self, task_id: int) -> Task:
+        return self._task(self._row(task_id))
+
     def history(self, task_id: int) -> list[dict[str, str]]:
         self._row(task_id)
         rows = self._db.execute(

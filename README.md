@@ -7,8 +7,8 @@ parts, and stops for your okay before the rest.
 
 Built for the Sarvam Year-End Hackathon 2026. Track: **Stop Procrastinating**.
 
-> **Status: day 2, first code.** The reader, planner, light rules and task desk are written and pass
-> their tests with stand-in responses. They have not been run against the live Sarvam API yet.
+> **Status: 27 December.** The web page works from upload to undo, tested with stand-in replies.
+> It has not been run against the live Sarvam API yet, so there are no accuracy results so far.
 
 ![Rough sketch of PaperPilot](docs/sketch.svg)
 
@@ -37,7 +37,7 @@ without asking can send the wrong reply or spend your money.
 | Document AI | Reads the paper into fields, with a confidence score and page position |
 | Sarvam 105B | Plans the steps and drafts replies |
 | Sarvam Prism | Gives a probability for each decision, which sets green or amber |
-| Sarvam Translate | Shows a letter in the reader's language and turns their reply back |
+| Sarvam Translate | Shows a reply draft in English, Tamil or Hindi |
 | Token Factory | A second model checks the amount and date. If the two disagree, PaperPilot asks |
 | Dictate | A mic button for speaking a reply instead of typing it |
 | Voice Agents | A check-in on the web page: hear what is waiting and answer amber questions |
@@ -55,19 +55,28 @@ Needs Python 3.10 or newer and a [Sarvam API key](https://dashboard.sarvam.ai/).
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env          # then add your key
+PAPERPILOT_INSECURE_COOKIE=1 uvicorn paperpilot.web:app   # open http://localhost:8000
+```
+
+The cookie setting is only for plain http on your own computer. Leave it out on an https site.
+
+To see the plan for one paper in the terminal, or to run the tests:
+
+```bash
 python -m paperpilot samples/bill-ta.png --language ta-IN
 python -m pytest
 ```
 
-It prints the fields it read and a light for each step. The command does not carry out steps yet;
-the desk that does is tested and will be connected to the web page.
-
 | File | What it does |
 |---|---|
-| `paperpilot/reader.py` | Document AI: paper to fields, with confidence and page |
-| `paperpilot/planner.py` | Sarvam 105B: fields to steps |
-| `paperpilot/gate.py` | Plain Python rules: green, amber or red |
-| `paperpilot/desk.py` | Runs green steps, holds the rest for you, with undo and a log |
+| `reader.py` | Document AI: paper to fields, with confidence and page |
+| `checker.py` | Gemma 4 on Token Factory reads the amount and date again from the photo |
+| `planner.py` | Sarvam 105B: fields to steps, and reply drafts |
+| `judge.py` | Sarvam Prism: how likely it is that each step is needed |
+| `gate.py` | Plain Python rules: green, amber or red |
+| `desk.py` | Runs green steps, holds the rest for you, with undo and a log |
+| `translate.py` | Sarvam Mayura: drafts in English, Tamil or Hindi |
+| `web.py` | The page, its API and daily limits |
 
 ## Build plan
 
