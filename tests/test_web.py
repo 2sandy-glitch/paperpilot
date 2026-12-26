@@ -101,6 +101,17 @@ def test_ipv6_visitors_are_counted_by_network():
         return network_of(SimpleNamespace(client=SimpleNamespace(host=host)))
     assert seen("2001:db8::1") == seen("2001:db8::ffff") != seen("2001:db8:0:1::1")
     assert seen("192.0.2.1") != seen("192.0.2.2")
+    assert seen("::ffff:192.0.2.1") == seen("192.0.2.1") != seen("::ffff:192.0.2.2")
+
+
+def test_a_restart_does_not_reset_the_limit(sarvam, tmp_path, monkeypatch):
+    monkeypatch.setattr(reader.time, "sleep", lambda seconds: None)
+    codes = []
+    for _ in range(3):
+        app = create_app(lambda: sarvam, str(tmp_path / "web.db"), secure_cookie=False, per_network=2)
+        sarvam.statuses = ["completed"]
+        codes.append(upload(TestClient(app)).status_code)
+    assert codes == [200, 200, 429]
 
 
 def test_failed_read_adds_nothing(me, sarvam):

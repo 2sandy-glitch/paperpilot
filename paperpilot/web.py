@@ -1,6 +1,7 @@
 """The web page and its API: uvicorn paperpilot.web:app"""
 
 import hashlib
+import hmac
 import ipaddress
 import os
 import secrets
@@ -34,10 +35,11 @@ MAX_BODY = MAX_BYTES + 16 * 1024  # the photo and the rest of the form
 MAGIC = {b"\x89PNG\r\n\x1a\n": ".png", b"\xff\xd8\xff": ".jpg"}
 
 USAGE = """
+CREATE TABLE IF NOT EXISTS salts (day TEXT PRIMARY KEY, salt BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS usage (
     id INTEGER PRIMARY KEY, owner TEXT NOT NULL, network TEXT NOT NULL,
     day TEXT NOT NULL, kind TEXT NOT NULL
-)
+);
 """
 
 
@@ -63,6 +65,8 @@ def network_of(request: Request) -> str:
         address = ipaddress.ip_address(host)
     except ValueError:
         return host
+    if address.version == 6 and address.ipv4_mapped:
+        return str(address.ipv4_mapped)
     if address.version == 6:
         return str(ipaddress.ip_network((address, 64), strict=False))
     return host
@@ -74,7 +78,6 @@ def create_app(make_client: Callable[[], Any], database: str, secure_cookie: boo
 
     A visitor can drop the cookie to become a new user, so the network is counted as well.
     """
-    salt = secrets.token_bytes(16)  # addresses are stored only as salted hashes
     app = FastAPI(title="PaperPilot", docs_url=None, redoc_url=None, openapi_url=None)
 
     def owner(request: Request, response: Response) -> str:
@@ -90,11 +93,16 @@ def create_app(make_client: Callable[[], Any], database: str, secure_cookie: boo
     def spend(request: Request, user: str, kind: str, times: int = 1) -> None:
         """Count a paid request, or refuse it when one of today's limits is reached."""
         day = datetime.now(timezone.utc).date().isoformat()
-        network = hashlib.sha256(salt + network_of(request).encode()).hexdigest()
         db = sqlite3.connect(database, isolation_level=None)
         try:
-            db.execute(USAGE)
+            db.executescript(USAGE)
             db.execute("BEGIN IMMEDIATE")
+            # Addresses are stored only as hashes. The salt is shared by all workers and kept over
+            # a restart, then deleted the next day, so old hashes cannot be traced back.
+            db.execute("DELETE FROM salts WHERE day < ?", (day,))
+            db.execute("INSERT OR IGNORE INTO salts VALUES (?, ?)", (day, secrets.token_bytes(32)))
+            salt = db.execute("SELECT salt FROM salts WHERE day = ?", (day,)).fetchone()[0]
+            network = hmac.new(salt, network_of(request).encode(), hashlib.sha256).hexdigest()
             used = db.execute(
                 "SELECT COALESCE(SUM(owner = ?), 0), COALESCE(SUM(network = ?), 0), COUNT(*)"
                 " FROM usage WHERE day = ? AND kind = ?", (user, network, day, kind)).fetchone()
