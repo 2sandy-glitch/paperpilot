@@ -9,9 +9,10 @@ from dotenv import load_dotenv
 from sarvamai import SarvamAI
 from sarvamai.core.api_error import ApiError
 
+from paperpilot.chat import BadReply
 from paperpilot.gate import decide
-from paperpilot.planner import PlanError, plan_steps
-from paperpilot.reader import ReadError, read_paper
+from paperpilot.pipeline import make_plan
+from paperpilot.reader import ReadError
 
 
 def printable(value: object) -> str:
@@ -36,21 +37,22 @@ def main() -> int:
 
     client = SarvamAI(api_subscription_key=key)
     try:
-        paper = read_paper(client, args.paper, args.language)
-        steps = plan_steps(client, paper)
-    except (ReadError, PlanError) as error:
+        plan = make_plan(client, args.paper, args.language)
+    except (ReadError, BadReply) as error:
         print(printable(error), file=sys.stderr)
         return 1
     except ApiError as error:
         print(f"Sarvam API error {error.status_code}", file=sys.stderr)
         return 1
 
-    for name, field in paper.items():
+    for name, field in plan.paper.items():
         if field.value is not None:
             print(f"{name:10} {printable(field.value)}  ({field.confidence:.0%} sure)")
     print()
-    for step in steps:
-        decision = decide(step, paper)
+    if not plan.checked:
+        print("PDF: the amount and date were read once, not twice.\n")
+    for step in plan.steps:
+        decision = decide(step, plan.paper, plan.likely[step.action])
         print(f"[{decision.light.value:5}] {step.title}: {printable(decision.reason)}")
     return 0
 

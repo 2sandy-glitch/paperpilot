@@ -32,6 +32,7 @@ class Field:
     value: Any
     confidence: float
     page: int | None = None
+    other: Any = None  # a different value read by the second check
 
 
 Paper = dict[str, Field]
